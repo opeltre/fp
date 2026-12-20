@@ -24,15 +24,15 @@ class FieldObject(Hom.Object):
         super().__init__(getter)
         self._slot_descriptor = slot_descriptor
         self._key_ = key
-        self._value_ = self.tgt
         self.__name__ = "." + key
 
     def __get__(self, obj, objtype=None):
         if obj is not None:
             return self._slot_descriptor.__get__(obj, objtype)
-        # typed class method
-        src, tgt = objtype, self._value_
-        get = Field(src, tgt)(self._slot_descriptor, self._key_)
+        # class-level field morphism
+        if objtype is self.src:
+            return self
+        get = Field(objtype, self.tgt)(self._slot_descriptor, self._key_)
         get.__name__ = "." + self._key_
         return get
 
@@ -42,11 +42,11 @@ class FieldObject(Hom.Object):
     @property
     def set(self):
         """Pure field update."""
-        S, T = self.src, self.tgt
+        S, V = self.src, self.tgt
 
-        @Hom((T, S), S)
+        @Hom((V, S), S)
         def setter(value, obj):
-            copy = S(**obj)
+            copy = S(*obj.values())
             self._slot_descriptor.__set__(copy, value)
             return copy
 
@@ -56,9 +56,9 @@ class FieldObject(Hom.Object):
     @property
     def put(self):
         """In-place field update."""
-        S, T = self.src, self.tgt
+        S, V = self.src, self.tgt
 
-        @Hom((T, S), S)
+        @Hom((V, S), S)
         def putter(value, obj):
             self._slot_descriptor.__set__(obj, value)
             return obj
@@ -85,6 +85,10 @@ class Field(Hom):
     Object = FieldObject
 
     @classmethod
+    def new(cls, A, B):
+        return super().new(A, B)
+
+    @classmethod
     def bind(cls, src: tuple[Type, str], tgt: Type | Value):
         """
         Bind a named accessor to the source `Struct` type.
@@ -93,7 +97,6 @@ class Field(Hom):
         V, *v = tgt if isinstance(tgt, tuple) else (tgt, ())
         slot = getattr(S, k)
         field = cls(S, V)(slot, k)
-        field.__set_name__(k, S)
         setattr(S, k, field)
         return field
 
@@ -307,11 +310,7 @@ class Struct(Type, metaclass=Cofunctor):
     def cofmap(cls, f):
         """Pullback, i.e. restriction to a subset of keys."""
         raise NotImplementedError(
-            "TODO: construct a struct 'supertype' given any Key.Hom arrow.\n"
-            "If this arrow has a name and is hashable, we may be able "
-            "to return the same supertype every time.\n\n"
-            "It is of course better practice to effectively define the supertype "
-            "before hand and inherit from it, using `.pull` to extract subfields."
+            "Struct.cofmap is not implemented; use StructObject.pull(Super)."
         )
 
 
