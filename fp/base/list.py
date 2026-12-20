@@ -31,8 +31,7 @@ class List(Monoid, metaclass=Monad):
         def cast(cls, xs):
             if hasattr(xs, "__iter__"):
                 return cls(xs)
-            print(type(xs))
-            raise TypeError()
+            raise utils.CastError(cls, xs)
 
     @classmethod
     def new(cls, A):
