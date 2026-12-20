@@ -13,5 +13,5 @@ try:
     utils.document(base)
     utils.document(cartesian)
     utils.document(instances)
-except:
+except Exception:
     utils.warn("Could not edit docstrings")

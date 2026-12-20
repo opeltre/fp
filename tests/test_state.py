@@ -48,3 +48,10 @@ class TestState:
         binlength = self.length.bind(binary)
         # 11 = 8 + . + 2 + 1
         assert binlength.exec("hello world") == "|.||"
+
+    def test_state_cofmap(self):
+        import pytest
+
+        assert "cofmap" not in State._holes_
+        with pytest.raises(NotImplementedError):
+            State.cofmap(fp.Hom(Int, Int)(lambda x: x))

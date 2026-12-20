@@ -274,7 +274,7 @@ class Var(Type, metaclass=Constructor):
     The `Var` constructor is a special one within fp, which takes a string 
     as inputs and return a new dummy type of the associated name. These 
     variable types are then recognized by other regular type constructors 
-    to create symbolic expressions in a perl-like fashion.
+    to create symbolic type expressions.
 
     Type instances of `Var` can be pattern-matched, using their `.match()` 
     and `.substitute()` methods.
@@ -355,9 +355,9 @@ class Var(Type, metaclass=Constructor):
         if A._tail_ is None:
             name = A.__name__.split(":")[0]
             SA = matches[name]
-            if not len(A._accessors_) and isinstance(SA, Type):
+            if not A._accessors_ and isinstance(SA, Type):
                 return SA
-            if len(A._accessors_) and isinstance(SA, Type):
+            if A._accessors_ and isinstance(SA, Type):
                 for attr in A._accessors_:
                     SA = getattr(SA, attr)
                 return SA

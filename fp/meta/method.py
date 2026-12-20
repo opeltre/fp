@@ -17,7 +17,7 @@ def _read_method_signature(annotated: Callable):
     signature = lambda T: Type.Hom(src, tgt).substitute({src0.__name__: T})
     # Preventively evaluate signature upon method definition
     try:
-        signature_T = signature(Var("T"))
+        signature(Var("T"))
     except:
         raise SignatureError(
             f"Could not read signature from annotations: {annotations}\n\n"
@@ -46,17 +46,10 @@ class Method:
         self.__name__ = name
 
     def __get__(self, obj, objtype=None) -> Type.Hom.Object:
-        if obj is None:
-            # (unbound) objtype.<method> : (objtype, *args) -> tgt
-            return self.signature(objtype)(self._method)
-        elif objtype is not None:
-            # (bound) obj.<method> : () -> tgt
-            method = self.signature(objtype)(self._method)
-            return Type.Hom.partial(method, obj)
-        else:
-            # (bound) obj.<method> : (*args) -> tgt
-            method = self.signature(type(obj))(self._method)
-            return Type.Hom.partial(method, obj)
+        if objtype is None:
+            objtype = type(obj)
+        method = self.signature(objtype)(self._method)
+        return method if obj is None else Type.Hom.partial(method, obj)
 
 
 class ClassMethod(Method):
@@ -93,8 +86,5 @@ class ClassMethod(Method):
         homtype = self.signature(objtype)
         if isinstance(homtype, tuple):
             # most TypeClassMethod signatures return tuple
-            try: 
-                homtype = Type.Hom(*homtype)
-            except: 
-                print("ClassMethodError:", self.__name__, obj, homtype)
+            homtype = Type.Hom(*homtype)
         return homtype(method_cls)

@@ -3,6 +3,7 @@ import inspect
 
 from functools import cache
 import fp.utils as utils
+from .type_class_method import TypeClassMethod
 
 Args = tuple[int] | type(...)
 
@@ -91,7 +92,6 @@ class Kind(type):
         for k, method in cls.list_methods():
             # explicit dct definition
             if k in dct:
-                method_impl = dct[k]
                 continue
             # look for default implementation in bases
             inherited = False
@@ -130,25 +130,7 @@ class Kind(type):
             T.__doc__ = doc
 
     def __init_subclass__(child, **kwargs):
-        """Pass signatures to `_defaults_` template class.
-
-        This is necessary because:
-        * we don't want to make `_defaults_` an instance of the type class,
-          which would try as well to inherit from itself
-        * we don't want to duplicate `TypeClassMethod` signatures in the
-         `_defaults_` template class.
-
-        Alternatives would be get rid of the `TypeClassMethod` somehow, by having
-        e.g. a `MonadBase` ABC from which Monad instances would get placeholder
-        definitions.
-
-        But in any case, the problem of type annotations would persist, because
-        the following is not accepted by python:
-
-            def fmap(cls, f: Hom("A", "B")) -> Hom(cls("A"), cls("B")):
-
-        Localizing parametric type annotations to the metaclass is kind of helpful.
-        """
+        """Propagate TypeClassMethod signatures from the metaclass to _defaults_."""
         if hasattr(child, "_defaults_"):
             members = inspect.getmembers(
                 child._defaults_,
@@ -170,7 +152,7 @@ class Kind(type):
         """
         out = []
         members = inspect.getmembers(
-            cls, lambda member: member.__class__.__name__ == "TypeClassMethod"
+            cls, lambda member: isinstance(member, TypeClassMethod)
         )
         for k, m in members:
             out.append((k, m))
