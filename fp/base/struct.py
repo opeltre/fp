@@ -89,6 +89,13 @@ class Field(Hom):
         return super().new(A, B)
 
     @classmethod
+    def compose(cls, f, *fs):
+        # a composed field morphism is a plain Hom, not a Field:
+        # building it as `Field(src, tgt)(pipe)` would call
+        # FieldObject.__init__ with a single pipe argument
+        return Hom.compose(f, *fs)
+
+    @classmethod
     def bind(cls, src: tuple[Type, str], tgt: Type | Value):
         """
         Bind a named accessor to the source `Struct` type.
