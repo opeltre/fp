@@ -1,7 +1,8 @@
 import pytest
 
-from fp.meta import Type
+from fp.meta import Type, Var
 from fp.cartesian import Hom
+from fp.utils.exceptions import SubstitutionError
 
 # we need at least 2 types
 A = Type("A", (int,), {})
@@ -109,6 +110,17 @@ class TestHomObject:
         Ty = HomObject.target_type(self.foobar, ("abc",))
         assert Ty.arity == 1
         assert (Ty.src, Ty.tgt) == (Type.Prod(int), str)
+
+    def test_hom_object_substitution_error(self):
+        poly = Hom(Type.Prod(Var("A"), Var("A")), Var("A"))(lambda x, y: x)
+        with pytest.raises(SubstitutionError):
+            HomObject.source_type(poly, (1, "two"))
+        with pytest.raises(SubstitutionError):
+            HomObject.target_type(poly, (1, 2), match=None)
+
+        unbound = Hom(Var("A"), Var("B"))(lambda x: x)
+        with pytest.raises(KeyError):
+            HomObject.target_type(unbound, (1,), match={"A": int})
 
 
 class TestHom:

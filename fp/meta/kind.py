@@ -91,7 +91,6 @@ class Kind(type):
         for k, method in cls.list_methods():
             # explicit dct definition
             if k in dct:
-                method_impl = dct[k]
                 continue
             # look for default implementation in bases
             inherited = False
@@ -130,24 +129,11 @@ class Kind(type):
             T.__doc__ = doc
 
     def __init_subclass__(child, **kwargs):
-        """Pass signatures to `_defaults_` template class.
+        """Propagate TypeClassMethod signatures to the `_defaults_` template.
 
-        This is necessary because:
-        * we don't want to make `_defaults_` an instance of the type class,
-          which would try as well to inherit from itself
-        * we don't want to duplicate `TypeClassMethod` signatures in the
-         `_defaults_` template class.
-
-        Alternatives would be get rid of the `TypeClassMethod` somehow, by having
-        e.g. a `MonadBase` ABC from which Monad instances would get placeholder
-        definitions.
-
-        But in any case, the problem of type annotations would persist, because
-        the following is not accepted by python:
-
-            def fmap(cls, f: Hom("A", "B")) -> Hom(cls("A"), cls("B")):
-
-        Localizing parametric type annotations to the metaclass is kind of helpful.
+        `_defaults_` is a placeholder, not a type class instance, so it cannot
+        inherit the signatures itself; they live on the metaclass because Python
+        rejects parametric annotations like `Hom(cls("A"), cls("B"))` in method defs.
         """
         if hasattr(child, "_defaults_"):
             members = inspect.getmembers(

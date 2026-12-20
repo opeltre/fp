@@ -1,9 +1,11 @@
+import subprocess
+import sys
 import pytest
 from typing import Any
 
 import fp
 from fp import Int, Str
-from fp.meta import Type, Functor, Monad
+from fp.meta import Type, Functor, Monad, TypeClassMethod
 
 
 class TestFunctor:
@@ -98,3 +100,36 @@ class TestMonad(TestFunctor):
         sy, y = Ty
         assert sy == "foobar" and y == "||||||"
         assert isinstance(Ty, self.T(Str))
+
+
+class TestKind:
+
+    def test_kind_list_methods_signatures(self):
+        functor_methods = dict(Functor.list_methods())
+        assert "fmap" in functor_methods
+        assert isinstance(functor_methods["fmap"], TypeClassMethod)
+        functor_sigs = Functor.method_signatures()
+        assert "fmap" in functor_sigs
+        assert functor_sigs["fmap"] is functor_methods["fmap"].signature
+
+        monad_methods = dict(Monad.list_methods())
+        assert {"fmap", "unit", "join", "bind"}.issubset(monad_methods.keys())
+        monad_sigs = Monad.method_signatures()
+        assert {"fmap", "unit", "join", "bind"}.issubset(monad_sigs.keys())
+
+    def test_holes_tracking(self):
+        class MissingFunctor(Type, metaclass=Functor):
+            src = Type
+            tgt = Type
+
+        assert "fmap" in MissingFunctor._holes_
+        assert TestFunctor.T._holes_ == {}
+        assert "join" not in TestMonad.T._holes_
+
+    def test_kind_import_no_cycle(self):
+        res = subprocess.run(
+            [sys.executable, "-c", "import fp.meta.kind"],
+            capture_output=True,
+            text=True,
+        )
+        assert res.returncode == 0, res.stderr
