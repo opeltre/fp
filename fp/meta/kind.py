@@ -3,7 +3,6 @@ import inspect
 
 from functools import cache
 import fp.utils as utils
-from .type_class_method import TypeClassMethod
 
 Args = tuple[int] | type(...)
 
@@ -130,7 +129,12 @@ class Kind(type):
             T.__doc__ = doc
 
     def __init_subclass__(child, **kwargs):
-        """Propagate TypeClassMethod signatures from the metaclass to _defaults_."""
+        """Propagate TypeClassMethod signatures to the `_defaults_` template.
+
+        `_defaults_` is a placeholder, not a type class instance, so it cannot
+        inherit the signatures itself; they live on the metaclass because Python
+        rejects parametric annotations like `Hom(cls("A"), cls("B"))` in method defs.
+        """
         if hasattr(child, "_defaults_"):
             members = inspect.getmembers(
                 child._defaults_,
@@ -152,7 +156,7 @@ class Kind(type):
         """
         out = []
         members = inspect.getmembers(
-            cls, lambda member: isinstance(member, TypeClassMethod)
+            cls, lambda member: member.__class__.__name__ == "TypeClassMethod"
         )
         for k, m in members:
             out.append((k, m))
