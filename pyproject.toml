@@ -7,10 +7,6 @@ license = "MIT"
 readme = "README.md"
 packages = [{include="fp"}]
 
-[project.urls]
-Homepage = "https://github.com/opeltre/fp"
-Documentation = "https://funprogram.readthedocs.io/en/latest"
-
 [tool.poetry.dependencies]
 python = "^3.11"
 poethepoet = "*"
