@@ -316,6 +316,8 @@ class Struct(Type, metaclass=Cofunctor):
     @classmethod
     def cofmap(cls, f):
         """Pullback, i.e. restriction to a subset of keys."""
+        # TODO: mint a Struct supertype from the Key.Hom arrow f (needs a
+        # stable name/hash to cache the class); until then use `.pull`.
         raise NotImplementedError(
             "Struct.cofmap is not implemented; use StructObject.pull(Super)."
         )
