@@ -16,7 +16,7 @@ A lightweight functional programming library with
 
 This library is still under development. 
 You can install the latest 0.9.2 beta release from PyPI or clone 
-the project and build `fp` with poetry. 
+the project and build `fp` with uv.
 
 ### Install from PyPI
 
@@ -24,15 +24,15 @@ the project and build `fp` with poetry.
 pip install funprogram
 ```
 
-### Install with poetry
+### Install with uv
 
-You can use [poetry](https://python-poetry.org/) to build wheels 
-from a specific commit. To install the poetry environment and try 
+You can use [uv](https://docs.astral.sh/uv/) to build wheels
+from a specific commit. To install the uv environment and try
 using `fp`, you can do:
 ```bash
 $ git clone https://github.com/opeltre/fp
-$ cd fp && poetry lock && poetry install
-$ poetry run python -i examples/barbaz.py
+$ cd fp && uv sync --group dev
+$ uv run python -i examples/barbaz.py
 ```
 
 ## Overview

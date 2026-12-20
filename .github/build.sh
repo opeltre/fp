@@ -1,53 +1,54 @@
+# Helpers to build and test the fp package with uv.
+# Source this file, then call `build "jax:torch"`, `run_linter`, ...
+
+PYTHON_VERSION=3.11
+
 function torchinstall () {
     case $1 in
-        cpu) 
-            pip install torch --index-url https://download.pytorch.org/whl/cpu
+        cpu)
+            uv pip install torch --index-url https://download.pytorch.org/whl/cpu
             ;;
-        [0-9|.]*) 
-            pip install "torch==$1"
+        [0-9|.]*)
+            uv pip install "torch==$1" --index-url https://download.pytorch.org/whl/cpu
             ;;
     esac
 }
 
 function jaxinstall () {
-    case $1 in 
-        cpu) 
-            pip install -U "jax[cpu]"
+    case $1 in
+        cpu)
+            uv pip install -U "jax[cpu]"
             ;;
         [0-9|.]*)
-            pip install "jax==$1"
+            uv pip install "jax==$1"
             ;;
     esac
 }
 
 function build() {
-    echo "> Install pip and poetry"
-    echo "..."
-    python -m pip install --upgrade pip
-    python -m pip install pytest poetry poethepoet
-    python -m pip install flake8-future-annotations
-    echo "..."
-    echo "> Build the fp backage"
-    poetry install
+    echo "> Sync the uv environment (python $PYTHON_VERSION)"
+    uv sync --python "$PYTHON_VERSION" --group dev --extra jax
+    source .venv/bin/activate
     echo "..."
     if [[ $1 = *torch* ]]; then
-        echo "> Install torch"
-        poetry poe torchinstall
+        echo "> Install torch (cpu)"
+        torchinstall cpu
         echo "..."
     fi
     if [[ $1 = *jax* ]]; then
-        echo "> Install jax"
-        poetry poe jaxinstall
+        echo "> Install jax (cpu)"
+        jaxinstall cpu
         echo "..."
     fi
 }
 
 function run_linter() {
     # exit-zero treats all errors as warnings. The GitHub editor is 127 chars wide
-    flake8 . --exit-zero\
-         --exclude=examples/\
-         --max-complexity=10\
-         --max-line-length=127\
-         --statistics\
+    # .venv/ must be excluded: uv creates the environment inside the repository
+    uvx --from flake8 --with flake8-future-annotations flake8 . --exit-zero \
+         --exclude=examples/,./.venv/ \
+         --max-complexity=10 \
+         --max-line-length=127 \
+         --statistics \
          --count
 }
