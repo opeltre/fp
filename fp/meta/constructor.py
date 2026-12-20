@@ -194,7 +194,7 @@ class Constructor(Kind):
         if mode == _Construct.SUBCLASS:
             try:
                 utils.log(f"Subclass {As[0]} -> {T}", v=2)
-                if hasattr(T, "_subclass_") and mode.name == "subclass":
+                if hasattr(T, "_subclass_"):
                     return T._subclass_(*As[:3])
                 TA = Type.__new__(T, *As)
                 base = As[1][0]
