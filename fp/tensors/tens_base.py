@@ -1,5 +1,3 @@
-import torch
-
 from .tensor import Tensor, TensorBase
 from .shape import Torus
 from fp.base import Ring
@@ -16,8 +14,8 @@ class TensBase(Tensor, metaclass=Ring):
         S = self.shape
         if isinstance(data, Tensor):
             data = data.data
-        if not isinstance(data, torch.Tensor):
-            data = torch.tensor(data)
+        if not isinstance(data, self._Array_):
+            data = self._interface_.asarray(data)
         if S == tuple(data.shape) or S == list(data.shape):
             self.data = data
         elif len(data.shape) == 0:
@@ -62,7 +60,8 @@ class TensBase(Tensor, metaclass=Ring):
 
     @classmethod
     def range(cls):
-        return cls(torch.arange(cls.domain.size).view(cls.shape))
+        arange = cls._interface_.module.arange
+        return cls(arange(cls.domain.size).reshape(cls.shape))
 
     @classmethod
     def embed(cls, *ds):

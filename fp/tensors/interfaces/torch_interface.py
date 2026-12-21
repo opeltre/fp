@@ -1,5 +1,5 @@
 from fp.base import struct
-from .interface import Interface, DtypeTable, INTERFACES
+from .interface import Interface, DtypeTable, INTERFACES, missing_module
 
 
 @struct
@@ -34,5 +34,5 @@ try:
     INTERFACES["torch"] = TorchInterface()
 
 except ModuleNotFoundError:
-    torch = None
+    torch = missing_module("torch")
     HAS_TORCH = False

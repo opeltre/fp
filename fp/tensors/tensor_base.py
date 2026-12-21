@@ -6,7 +6,7 @@ import numpy as np
 
 from fp.cartesian import Type, Hom
 
-from .interfaces import Interface
+from .interfaces import Interface, HAS_TORCH, torch
 
 
 class TensorBase:
@@ -121,12 +121,25 @@ class TensorBase:
     def ones(cls, ns, **ks):
         return cls(cls._interface_.module.ones(ns, **ks))
 
+    # TODO(issue #35): backend-agnostic randomness. numpy/jax do not share
+    # torch's `randn`/`rand` signature (jax needs an explicit PRNG key), so
+    # torch's API is kept here until randomness gets its own interface.
     @classmethod
     def randn(cls, ns, **ks):
-        return cls(cls(torch.randn(ns, **ks)))
+        if not HAS_TORCH:
+            raise NotImplementedError(
+                "Tensor.randn is only implemented with the torch backend, "
+                "see issue #35 for backend-agnostic randomness"
+            )
+        return cls(torch.randn(ns, **ks))
 
     @classmethod
     def rand(cls, ns, **ks):
+        if not HAS_TORCH:
+            raise NotImplementedError(
+                "Tensor.rand is only implemented with the torch backend, "
+                "see issue #35 for backend-agnostic randomness"
+            )
         return cls(torch.rand(ns, **ks))
 
     @classmethod
