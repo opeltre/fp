@@ -1,4 +1,5 @@
 poetry.lock
+.venv/
 .coverage
 .python-version
 __pycache__

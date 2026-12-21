@@ -9,7 +9,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    strategy: 
+    strategy:
       fail-fast: false
     steps:
       - uses: actions/checkout@v4
@@ -17,37 +17,33 @@ jobs:
         with:
           python-version: "3.11"
 
-      - uses: actions/cache@v4
+      - uses: astral-sh/setup-uv@v5
         with:
-          path: |
-            ~/.cache/pypoetry
-            ~/.cache/pip
-          key: ${{ runner.os }}-${{ hashFiles('**/pyproject.toml') }} 
+          enable-cache: true
 
       - name: Build fp 📦
         run: |
           cd ${{ github.workspace }} && source .github/build.sh
           build "jax:torch"
 
-      - name: Run linter 🧪 
+      - name: Run linter 🧪
         run: source .github/build.sh && run_linter
 
-      - name: Run foobar 🍫 
-        run: |
-          poetry run python examples/foobar.py
-      
+      - name: Run foobar 🍫
+        run: uv run python examples/foobar.py
+
       - name: Run structs 🕺
+        run: uv run python examples/structs.py
 
-        run: poetry run python examples/structs.py
-
-      - name: Run arrays 🔢 
+      - name: Run arrays 🔢
         run: |
-          poetry poe torchinstall
-          poetry poe jaxinstall
-          poetry run python examples/arrays.py
+          source .github/build.sh
+          torchinstall cpu
+          jaxinstall cpu
+          uv run python examples/arrays.py
 
-      - name: Run tests ⚗️ 
-        run: | 
-          poetry run pytest --cov=fp tests
+      - name: Run tests ⚗️
+        run: |
+          uv run pytest --cov=fp tests
 
       - run: echo "🍏 This job's status is ${{ job.status }}."

@@ -1,36 +1,32 @@
-[tool.poetry]
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
 name = "funprogram"
 version = "0.9.2.1"
 description = "A functional programming framework for python."
-authors = ["Olivier Peltre <opeltre@gmail.com>"]
+authors = [{ name = "Olivier Peltre", email = "opeltre@gmail.com" }]
 license = "MIT"
 readme = "README.md"
-packages = [{include="fp"}]
+requires-python = ">=3.11"
+dependencies = [
+    "colorama>=0.4.6",
+    "numpy>=2.3,<3",
+]
 
-[tool.poetry.dependencies]
-python = "^3.11"
-poethepoet = "*"
-colorama = "^0.4.6"
-numpy = "^1.26"
-jax = { version = "^0.4", optional = true }
+[project.optional-dependencies]
+jax = ["jax[cpu]>=0.8"]
 
-[tool.poetry.extras]
-jax = ["jax"]
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-cov>=5",
+]
 
-[tool.poetry.group.dev.dependencies]
-pytest-cov = "^5.0.0"
-pytest = "^8.3.2"
+[project.urls]
+Homepage = "https://github.com/opeltre/fp"
+Documentation = "https://funprogram.readthedocs.io/en/latest"
 
-[tool.poetry.scripts]
-#fp-tests = 'echo test'
-#fp-tests = 'fp.scripts.tests:main'
-
-[tool.poe.tasks.torchinstall]
-cmd = "pip install torch --index-url https://download.pytorch.org/whl/cpu"
-
-[tool.poe.tasks.jaxinstall]
-cmd = "pip install 'jax[cpu]'"
-
-[build-system]
-requires = ["poetry-core"]
-build-backend = "poetry.core.masonry.api"
+[tool.hatch.build.targets.wheel]
+packages = ["fp"]
