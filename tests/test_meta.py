@@ -59,6 +59,16 @@ class TestFunctor:
         assert Ty[1] == 2
         assert isinstance(Ty, self.T(Int))
 
+    def test_fmap_partial_op(self):
+        # generic Functor.fmap signature with a partially applied binary operator
+        Fmul3 = self.T.fmap(fp.Float.mul(3.0))
+        assert Fmul3.src == self.T(fp.Float)
+        assert Fmul3.tgt == self.T(fp.Float)
+        Tx = self.T(fp.Float)(("x", 2.0))
+        Ty = Fmul3(Tx)
+        assert isinstance(Ty, self.T(fp.Float))
+        assert Ty[1] == 6.0
+
 
 class TestMonad(TestFunctor):
 
