@@ -3,7 +3,7 @@ from contextlib import contextmanager
 import typing
 from .tensor_base import TensorBase
 from .backend import Backend
-from .interfaces import INTERFACES, HAS_JAX, HAS_TORCH, jax, torch
+from .interfaces import INTERFACES, HAS_JAX, HAS_TORCH, jax, torch, missing_module
 from .interfaces import StatefulInterface
 from fp.base import List
 
@@ -33,6 +33,10 @@ if HAS_JAX:
         @classmethod
         def tree_unflatten(cls, aux_data, children):
             return cls(*children)
+
+else:
+
+    Jax = missing_module("jax")
 
 
 if HAS_TORCH:
@@ -81,6 +85,10 @@ if HAS_TORCH:
         def __repr__(self):
             return str(self)
 
+else:
+
+    Torch = missing_module("torch")
+
 
 stateful_interface = StatefulInterface.mock()
 
@@ -108,8 +116,8 @@ class Tensor(Backend(stateful_interface), TensorBase):
 
 ### hack avoiding circular imports (for cast methods)
 TensorBase.Numpy = Numpy
-TensorBase.Jax = Jax if HAS_JAX else Numpy
-TensorBase.Torch = Torch if HAS_TORCH else Numpy
+TensorBase.Jax = Jax
+TensorBase.Torch = Torch
 ###
 
 # export available backends

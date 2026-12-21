@@ -1,5 +1,5 @@
 from fp.base import struct
-from .interface import Interface, DtypeTable, INTERFACES
+from .interface import Interface, DtypeTable, INTERFACES, missing_module
 from .numpy_interface import NumpyInterface
 
 try:
@@ -20,7 +20,7 @@ try:
     INTERFACES["jax"] = JaxInterface()
 
 except ModuleNotFoundError:
-    jax = None
+    jax = missing_module("jax")
     HAS_JAX = False
 
-jnp = None if HAS_JAX else jax.numpy
+jnp = jax.numpy if HAS_JAX else missing_module("jax")

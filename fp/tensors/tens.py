@@ -1,8 +1,9 @@
-import torch
+import numpy as np
 
 from .tensor import Tensor, Backend
 from .tens_base import TensBase
 from .shape import Torus
+from .interfaces import torch
 
 from fp.meta import HomFunctor, Functor
 from fp.cartesian import Type, Hom
@@ -62,9 +63,9 @@ class Tens(Backend, metaclass=Functor):
     def cofmap(cls, f, batch=True):
         ns, ms = f.src.n, f.tgt.n
         g = f.tgt.index @ f @ f.src.coords
-        i = torch.arange(f.src.size)
+        i = Tensor.range(f.src.size)
         j = g(i) if batch else [g(ik) for ik in i]
-        ij = torch.stack([i.data, j.data])
+        ij = np.stack([i.data, j.data])
         mat = Tensor.sparse([g.src.size, g.tgt.size], ij)
         return Linear(ms, ns)(mat)
 

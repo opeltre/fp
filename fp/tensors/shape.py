@@ -1,4 +1,5 @@
-import torch
+import numpy as np
+
 from fp import utils
 from fp.meta import Functor
 from fp.cartesian import Type, Hom
@@ -11,10 +12,10 @@ class BaseShape(Tensor):
 
     d = 1
     n = [1]
-    ns = torch.tensor([1])
+    ns = np.array([1])
 
-    mod = torch.tensor([1])
-    rmod = torch.tensor([1])
+    mod = np.array([1])
+    rmod = np.array([1])
     size = 1
 
     def __iter__(self):
@@ -24,11 +25,8 @@ class BaseShape(Tensor):
     def cast(cls, js):
         if isinstance(js, Tensor):
             return cls.cast(js.data)
-        t = (
-            js.long()
-            if isinstance(js, torch.Tensor)
-            else torch.tensor(js, dtype=torch.long)
-        )
+        xp = cls._interface_
+        t = xp.dtype_cast("int64")(xp.asarray(js))
         return cls(t % cls.ns)
 
     @classmethod
@@ -45,8 +43,8 @@ class BaseShape(Tensor):
         if not len(js):
             return 0
         j0 = js[0]
-        js = j0 if j0.dim() > 1 else js
-        return (cls.mod * js).sum([-1])
+        js = j0 if len(j0.shape) > 1 else js
+        return (js * cls.mod).sum(-1)
 
     @classmethod
     def coords(cls, i):
@@ -58,11 +56,11 @@ class BaseShape(Tensor):
             if i >= cls.size or i < 0:
                 raise IndexError(f"{cls} coords {i}")
 
-        div = lambda a, b: torch.div(a, b, rounding_mode="floor")
+        div = lambda a, b: a // b
 
-        i = i.data
-        if i.dim() == 0:
-            out = torch.zeros([cls.dim], dtype=torch.long)
+        i = np.asarray(i.data)
+        if not len(i.shape):
+            out = np.zeros(cls.dim, dtype=np.int64)
             for j, mj in enumerate(cls.mod):
                 out[j] = div(i, mj)
                 i = i % mj
@@ -70,9 +68,9 @@ class BaseShape(Tensor):
 
         out = []
         for j, mj in enumerate(cls.mod):
-            out += div(i[None, :], mj)
+            out.extend(div(i[None, :], mj))
             i = i % mj
-        return torch.stack(out).t() if len(out) else torch.tensor([[]])
+        return np.stack(out).T if len(out) else np.array([[]])
 
     @classmethod
     def p(cls, d):
@@ -93,13 +91,12 @@ class BaseShape(Tensor):
 
             Tens d Long -> Tens (d-k) Long
         """
-        if not isinstance(ds, torch.Tensor):
-            ds = torch.tensor(ds, dtype=torch.long)
+        ds = np.asarray(ds, dtype=np.int64)
         tgt = Torus([cls.n[d] for d in ds])
 
         @Hom(cls, tgt)
         def res_ds(x):
-            return x.data.index_select(-1, ds)
+            return np.take(x.data, ds, axis=-1)
 
         res_ds.__name__ = f'res {".".join(str(int(d)) for d in ds)}'
         return res_ds
@@ -112,13 +109,14 @@ class BaseShape(Tensor):
             Tens (d-k) Long -> Tens d Long
         """
         src = Torus([cls.n[d] for d in ds])
-        mat = torch.zeros([cls.dim, len(ds)], dtype=torch.long)
+        mat = np.zeros([cls.dim, len(ds)], dtype=np.int64)
         for i, d in enumerate(ds):
             mat[d, i] = 1
 
         @Hom(src, cls)
         def emb_index(x):
-            y = mat @ x if x.dim() == 1.0 else (mat @ x.T).T
+            x = np.asarray(x.data)
+            y = mat @ x if len(x.shape) == 1 else (mat @ x.T).T
             return int(cls.index(y))
 
         return emb_index
@@ -138,23 +136,16 @@ class Torus(Backend, Ring, metaclass=Functor):
         utils.log(("Torus new", TA, type(TA), type(TA) is cls), v=1)
         return TA
 
-        # new shape instance
-        if isinstance(A, type(None)):
-            A = ()
-        if not all(isinstance(ni, (int, torch.LongTensor)) for ni in A):
-            raise TypeError("Expecting integer arguments")
-        return super().new(A, (cls.Object,), {})
-
     def _post_new_(SA, A):
         dim = len(A)
-        TA = torch.tensor(A)
+        TA = np.asarray(A)
         # attributes
         SA.dim = len(A)
         SA.n = tuple(A)
-        SA.ns = torch.tensor(A)
+        SA.ns = np.asarray(A)
         SA.shape = SA.n
-        SA.mod = torch.tensor([torch.prod(TA[i + 1 :]) for i in range(dim)])
-        SA.rmod = torch.tensor([torch.prod(TA[:-i]) for i in range(dim)])
+        SA.mod = np.asarray([np.prod(TA[i + 1 :], dtype=np.int64) for i in range(dim)])
+        SA.rmod = np.asarray([np.prod(TA[:-i], dtype=np.int64) for i in range(dim)])
 
         size = 1
         for ni in A:

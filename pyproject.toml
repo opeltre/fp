@@ -29,6 +29,13 @@ dev = [
 Homepage = "https://github.com/opeltre/fp"
 Documentation = "https://funprogram.readthedocs.io/en/latest"
 
+[tool.pytest.ini_options]
+markers = [
+    "numpy: tests requiring only the default numpy backend",
+    "jax: tests requiring the jax backend (skipped if jax is not installed)",
+    "torch: tests requiring the torch backend (skipped if torch is not installed)",
+]
+
 [tool.hatch.build.targets.wheel]
 packages = ["fp"]
 

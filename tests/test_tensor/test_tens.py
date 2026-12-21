@@ -1,6 +1,8 @@
 import pytest
 from fp.tensors import Tens
 
+pytestmark = pytest.mark.numpy
+
 
 class TestTens:
 

@@ -9,6 +9,29 @@ from fp.base import struct, List, Str
 INTERFACES = {}
 
 
+def missing_module(name: str) -> type:
+    """Placeholder for an uninstalled optional backend.
+
+    Returned in place of a backend module (e.g. `torch`) or backend type
+    (e.g. `Torch`) when the backend is not installed: any attribute access
+    or instantiation raises an ImportError naming the missing backend.
+    """
+
+    msg = f"The {name} backend is not installed (install `{name}` to use it)."
+
+    class _Meta(type):
+        def __getattr__(cls, attr):
+            raise ImportError(msg)
+
+    class _Missing(metaclass=_Meta):
+        def __init__(self, *xs, **ks):
+            raise ImportError(msg)
+
+    _Missing.__name__ = name
+    _Missing.__qualname__ = name
+    return _Missing
+
+
 @struct
 class DtypeTable:
     """

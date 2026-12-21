@@ -1,9 +1,7 @@
-import torch
+from fp.tensors.interfaces import torch
 
-from .tensor import Tensor, WrapRing
-from .shape import Torus
-from fp.meta import ArrowMeta, Arrow, Functor, Bifunctor
-from fp.meta import RingMeta
+from fp.tensors import Tensor, Torus
+from fp.meta import Functor
 
 
 class TensorMod(Functor):

@@ -3,6 +3,8 @@ import pytest
 from _test_tensor import _TestTensor
 from fp.tensors import Jax
 
+pytestmark = pytest.mark.jax
+
 
 class TestJax(_TestTensor):
     T = Jax
