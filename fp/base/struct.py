@@ -171,7 +171,8 @@ class StructObject(metaclass=Type):
         if isinstance(k, int):
             return getattr(self, self.__slots__[k])
         if isinstance(k, slice):
-            return self.pull(*self.__slots__[k])
+            ks = self.__slots__[k]
+            return type(self)[k](*(getattr(self, kk) for kk in ks))
         if isinstance(k, str):
             return getattr(self, k)
 
@@ -217,7 +218,11 @@ class Struct(Type, metaclass=Cofunctor):
         if isinstance(bases, tuple) and dct is not None:
             return tuple(keys), tuple(values), None, bases, dct
         elif isinstance(bases, tuple):
-            return tuple(keys), tuple(values), None, bases
+            # functional form Struct(keys, values): normalize to (V, *default) pairs
+            if isinstance(values, Type):
+                values = (values,) * len(keys)
+            values = tuple(v if type(v) is tuple else (v,) for v in values)
+            return tuple(keys), values, None, bases
         return tuple(keys), tuple(values)
 
     @classmethod
@@ -310,8 +315,7 @@ class Struct(Type, metaclass=Cofunctor):
             return getattr(S, k).tgt
         # pulled super type
         if isinstance(k, tuple):
-            values = tuple(S[key].tgt for key in k)
-            return values
+            return tuple(S[key] for key in k)
 
     @classmethod
     def cofmap(cls, f):

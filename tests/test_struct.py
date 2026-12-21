@@ -142,3 +142,115 @@ class TestStruct:
     def test_cofmap_not_implemented(self):
         with pytest.raises(NotImplementedError):
             fp.Struct.cofmap(lambda x: x)
+
+    # --- container protocol ---
+
+    def test_len(self, joe):
+        assert len(joe) == 3
+
+    def test_iter_and_keys(self, joe):
+        assert list(joe) == ["name", "number", "job"]
+        assert joe.keys() == ("name", "number", "job")
+        assert "job" in joe
+
+    def test_items_and_values(self, joe):
+        assert list(joe.items()) == [
+            ("name", "joe"),
+            ("number", [0, 4, 3, 2]),
+            ("job", "Pizzaiolo"),
+        ]
+        assert list(joe.values()) == ["joe", [0, 4, 3, 2], "Pizzaiolo"]
+
+    def test_getitem(self, joe):
+        assert joe[0] == "joe"
+        assert joe[-1] == "Pizzaiolo"
+        assert joe["number"] == [0, 4, 3, 2]
+
+    def test_getitem_slice(self, joe):
+        sub = joe[1:]
+        assert sub == ([0, 4, 3, 2], "Pizzaiolo")
+        assert type(sub) == self.Person[1:]
+
+    def test_mapping_view(self, joe):
+        assert dict(joe) == {"name": "joe", "number": [0, 4, 3, 2], "job": "Pizzaiolo"}
+
+    def test_str(self, joe):
+        s = str(joe)
+        assert "name: 'joe'" in s
+        assert "number: [0, 4, 3, 2]" in s
+        assert "job: 'Pizzaiolo'" in s
+
+    # --- init errors ---
+
+    def test_missing_key_raises_key_error(self):
+        with pytest.raises(fp.utils.KeyError):
+            self.Person("joe")
+        with pytest.raises(fp.utils.KeyError):
+            self.Person()
+        with pytest.raises(fp.utils.KeyError):
+            self.Chiller()
+
+    # --- subclassing and functional Struct(keys, values) ---
+
+    def test_subclass_extends_keys(self):
+        class Employee(self.Person):
+            badge: fp.Int = 0
+
+        assert Employee._keys_ == ("name", "number", "job", "badge")
+        e = Employee("ann", [1, 2], "Dev", 42)
+        assert (e.name, e.badge) == ("ann", 42)
+        assert Employee("ann", [1, 2], "Dev").badge == 0
+        assert Employee.badge.src is Employee
+        assert Employee.badge.tgt == fp.Int
+        p = e.pull(self.Person)
+        assert isinstance(p, self.Person) and p.name == "ann"
+
+    def test_subclass_without_new_fields(self):
+        class Chiller2(self.Chiller):
+            pass
+
+        c = Chiller2("x")
+        assert c._keys_ == ("name",)
+        assert isinstance(c, self.Chiller) and c.name == "x"
+
+    def test_functional_struct(self):
+        S = fp.Struct(("a", "b"), (fp.Str, fp.Int))
+        assert S._keys_ == ("a", "b")
+        x = S("hello", 3)
+        assert x.a == "hello" and x.b == 3
+        assert x[0] == "hello" and x["b"] == 3
+        assert S["a"] == fp.Str and S[1] == fp.Int
+
+    def test_functional_struct_defaults_and_broadcast(self):
+        S = fp.Struct(("a", "b"), ((fp.Str, "hi"), fp.Int))
+        x = S(b=5)
+        assert x.a == "hi" and x.b == 5
+        T = fp.Struct(("a", "b"), fp.Str)
+        y = T("x", "y")
+        assert y.a == "x" and y.b == "y"
+
+    # --- type-level __getitem__ ---
+
+    def test_type_getitem(self):
+        P = self.Person
+        assert P[0] == fp.Str
+        assert P[-1] == fp.Str
+        assert P["number"] == fp.List(fp.Int)
+        assert P[1:] == fp.Prod(fp.List(fp.Int), fp.Str)
+        assert P[("name", "job")] == (fp.Str, fp.Str)
+
+    # --- slot immutability and FieldObject.__set__ ---
+
+    def test_slot_immutability(self, joe):
+        with pytest.raises(AttributeError):
+            joe.age = 3
+        with pytest.raises(AttributeError):
+            joe._keys_ = ("x",)
+        with pytest.raises(AttributeError):
+            del joe.name
+
+    def test_field_object_set(self, joe):
+        self.Person.name.__set__(joe, "bob")
+        assert joe.name == "bob"
+        joe.name = "alice"
+        assert joe.name == "alice"
