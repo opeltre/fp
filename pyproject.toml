@@ -17,6 +17,7 @@ dependencies = [
 
 [project.optional-dependencies]
 jax = ["jax[cpu]>=0.10.2"]
+torch = ["torch>=2.16.0"]
 
 [dependency-groups]
 dev = [
@@ -30,3 +31,12 @@ Documentation = "https://funprogram.readthedocs.io/en/latest"
 
 [tool.hatch.build.targets.wheel]
 packages = ["fp"]
+
+# PyTorch CPU wheels, used only for the `torch` extra (see tool.uv.sources).
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
