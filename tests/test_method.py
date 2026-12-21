@@ -2,7 +2,8 @@ import pytest
 
 from fp.cartesian import Type, Hom, Prod
 from fp.meta.method import Method, ClassMethod
-from fp.meta import Var, Functor, Monad
+from fp.meta import Var, Functor, Monad, TypeClassMethod, Constructor, Bifunctor
+from fp.meta.functor import Category, ArrowFunctor, HomFunctor
 from fp.base import Int, List
 from fp.utils.exceptions import SignatureError
 
@@ -164,3 +165,43 @@ class TestClassMethod:
     def test_decorator_unary(self):
         ctr = Counter.init_empty()
         assert ctr.data == 0
+
+
+class TestTypeClassMethod:
+
+    def test_str_arrow_signature(self):
+        assert str(Functor.fmap) == "(A -> B) -> (T A -> T B)"
+        assert str(Monad.unit) == "A -> T A"
+        assert str(Monad.join) == "T T A -> T A"
+        assert str(Monad.bind) == "(T A, (A -> T B)) -> T B"
+
+    def test_str_nary_signatures(self):
+        assert str(Bifunctor.fmap) == "(A -> B) -> (T X A -> T X B)"
+        assert str(ArrowFunctor.compose) == "(T A B, T B C) -> T A C"
+        assert str(HomFunctor.eval) == "(A, T A B) -> B"
+        assert str(Category.Hom) == "(T, T) -> Type"
+
+    def test_str_non_tuple_signature(self):
+        assert str(Constructor.new) == "... -> Type"
+
+    def test_repr(self):
+        assert repr(Functor.fmap) == "fmap : (A -> B) -> (T A -> T B)"
+        assert repr(Monad.unit) == "unit : A -> T A"
+
+    def test_str_fallback_on_bad_signature(self):
+        def bad(T):
+            raise ValueError("nope")
+
+        method = TypeClassMethod(bad)
+        assert str(method) == "<signature>"
+        assert repr(method) == "bad : <signature>"
+
+    def test_str_legacy_list_signature(self):
+        # legacy signatures returning a list are formatted as an arrow
+        method = TypeClassMethod(lambda T: [T("A"), T("B")])
+        assert str(method) == "T A -> T B"
+
+    def test_legacy_list_method_removed(self):
+        # the legacy list API is gone; Kind.list_methods is the replacement
+        assert not hasattr(TypeClassMethod, "list")
+        assert callable(Functor.list_methods)

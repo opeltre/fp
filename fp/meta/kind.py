@@ -117,7 +117,7 @@ class Kind(type):
             methods = T.methods().items()
             title = "Type Class Methods"
             title = "\n\n" + title + "\n" + "-" * len(title) + "\n\n"
-            if tail[: len(title)] == title or not len(methods):
+            if "Type Class Methods" in doc or not len(methods):
                 return None
             Mdoc = title
             for k, mk in T.methods().items():

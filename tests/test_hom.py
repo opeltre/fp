@@ -2,6 +2,7 @@ import pytest
 
 from fp.meta import Type, Var
 from fp.cartesian import Hom
+from fp.base import Int, List
 from fp.utils.exceptions import SubstitutionError
 
 # we need at least 2 types
@@ -195,3 +196,9 @@ class TestHom:
         f = Hom((int, int), (int, int))(divmod)
         assert f.tgt is Type.Prod(int, int)
         assert f(7, 2) == (3, 1)
+
+    def test_var_match_and_substitute_on_call(self):
+        poly = Hom(Var("A"), List(Var("A")))(lambda x: List(type(x))([x]))
+        out = poly(Int(3))
+        assert isinstance(out, List(Int))
+        assert out == List(Int)([Int(3)])
