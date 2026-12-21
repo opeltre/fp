@@ -16,7 +16,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-jax = ["jax[cpu]>=0.8"]
+jax = ["jax[cpu]>=0.10.2"]
 
 [dependency-groups]
 dev = [
