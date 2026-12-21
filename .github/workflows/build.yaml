@@ -36,14 +36,10 @@ jobs:
         run: uv run python examples/structs.py
 
       - name: Run arrays 🔢
-        run: |
-          source .github/build.sh
-          torchinstall cpu
-          jaxinstall cpu
-          uv run python examples/arrays.py
+        run: uv run --extra jax --extra torch python examples/arrays.py
 
       - name: Run tests ⚗️
         run: |
-          uv run pytest --cov=fp tests
+          uv run --extra jax --extra torch pytest --cov=fp tests
 
       - run: echo "🍏 This job's status is ${{ job.status }}."
