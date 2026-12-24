@@ -11,6 +11,10 @@ class _TestTensor:
         x = self.T([0, 1, 2])
         assert isinstance(x, self.T)
 
+    def test_dim(self):
+        x = self.T(((0, 1), (2, 3)))
+        assert x.dim() == 2
+
     def test_iter_vector(self):
         tuple_x = (0, 1, 2)
         x = self.T(tuple_x)

@@ -16,7 +16,7 @@ class TensorBase:
     # --- Tensor attributes ---
 
     def dim(self):
-        return self.data.dim()
+        return self.data.ndim
 
     @property
     def shape(self):
