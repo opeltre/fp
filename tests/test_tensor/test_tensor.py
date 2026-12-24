@@ -18,4 +18,6 @@ class TestTensor(_TestTensor):
                 pass
         message = str(error.value)
         assert backend in message
-        assert f"uv sync --extra {backend}" in message
+        assert "available:" in message
+        assert "uv sync --extra <name>" in message
+        assert f"uv sync --extra {backend}" not in message

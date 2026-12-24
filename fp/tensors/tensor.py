@@ -104,9 +104,11 @@ class Tensor(Backend(stateful_interface), TensorBase):
         try:
             interface = INTERFACES[backend]
         except KeyError:
+            available = ", ".join(INTERFACES)
             raise ImportError(
-                f"Unknown or uninstalled tensor backend {backend!r}. "
-                f"Install it with `uv sync --extra {backend}`."
+                f"Unavailable tensor backend {backend!r} "
+                f"(available: {available}). "
+                "Install optional backends with `uv sync --extra <name>`."
             ) from None
         with StatefulInterface.use(interface):
             yield interface
