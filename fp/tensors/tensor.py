@@ -102,10 +102,14 @@ class Tensor(Backend(stateful_interface), TensorBase):
     def use(cls, backend: str):
         """Context manager handling global backend state."""
         try:
-            with StatefulInterface.use(INTERFACES[backend]):
-                yield INTERFACES[backend]
-        finally:
-            ...
+            interface = INTERFACES[backend]
+        except KeyError:
+            raise ImportError(
+                f"Unknown or uninstalled tensor backend {backend!r}. "
+                f"Install it with `uv sync --extra {backend}`."
+            ) from None
+        with StatefulInterface.use(interface):
+            yield interface
 
     def __repr__(self):
         return repr(self.data)
