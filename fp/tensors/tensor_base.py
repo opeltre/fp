@@ -37,7 +37,7 @@ class TensorBase:
     # --- access ---
 
     def __getitem__(self, idx):
-        return Tensor(self.data[idx])
+        return self.__class__(self.data[idx])
 
     def __len__(self):
         return int(np.array(self.data.shape).prod())

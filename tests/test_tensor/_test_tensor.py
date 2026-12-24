@@ -15,6 +15,12 @@ class _TestTensor:
         x = self.T(((0, 1), (2, 3)))
         assert x.dim() == 2
 
+    def test_getitem(self):
+        x = self.T(((0, 1), (2, 3)))
+        row = x[0]
+        assert isinstance(row, self.T)
+        assert tuple(int(i) for i in row) == (0, 1)
+
     def test_iter_vector(self):
         tuple_x = (0, 1, 2)
         x = self.T(tuple_x)
