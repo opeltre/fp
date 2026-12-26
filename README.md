@@ -20,7 +20,7 @@ the project and build `fp` with uv.
 
 ### Install from PyPI
 
-```
+```bash
 pip install funprogram
 ```
 
@@ -151,15 +151,13 @@ def foobarbaz(acc):
     # run with io.VERBOSITY = 1 to see intermediate steps
     io.log(acc, v=1)
     if not len(acc) or acc[-1] != ":":
-        # return accumulator 
+        # return accumulator
+        return State(Int).unit(acc)
     else:
         # accumulate barbaz recursively
         accbarbaz = barbaz.map(Str.add(acc[:-1]))
         # bind foobarbaz
         return accbarbaz >> foobarbaz
-    else: 
-        # return accumulator
-        return State(Int).unit(acc)
 
 >>> foobarbaz(":").run(257)
 (Int, Str): (0, '|*******|')
@@ -206,19 +204,19 @@ subcategory of `Type`.
 >>> F = Tens((4,))
 >>> v = E.range()
 Tens 2x3 : [[0, 1, 2],
-           [[3, 4, 5]]
+            [3, 4, 5]]
 >>> f = Linear(E, F)(Tensor.randn(4, 6))
 >>> f(v).shape
 (4,)
 ```
 
-See [examples/arrays.py](examples.arrays.py) and the [docs] for more details.
+See [examples/arrays.py](examples/arrays.py) and the [docs] for more details.
 
 ## Contributing and troubleshooting
 
 If you use `fp` and experience bugs or inconsistencies, 
 please report an issue on the 
-[github](htts://github.com/opeltre/fp/issues) page.
+[github](https://github.com/opeltre/fp/issues) page.
 When debugging `fp` code, setting the following should be useful:
 
 ```py
