@@ -1,7 +1,7 @@
 import pytest
 
-from fp import Float, Hom, List
-from fp.utils.exceptions import CastError
+from fp import Float, Hom, Int, List
+from fp.utils.exceptions import CastError, SubstitutionError
 from fp.utils.exceptions import TypeError as FPTypeError
 
 
@@ -47,3 +47,10 @@ class TestFmapPartialOp:
             map3x([[1.0, 2.0, 3.0]])
         with pytest.raises((FPTypeError, CastError)):
             map3x(3.0)
+
+    def test_fmap_binary_op_raises_substitution_error(self):
+        with pytest.raises(SubstitutionError):
+            List.fmap(Int.add)
+        map_add3 = List.fmap(Int.add(3))
+        assert map_add3.src == List(Int)
+        assert map_add3.tgt == List(Int)

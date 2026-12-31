@@ -10,6 +10,7 @@ from fp.cartesian import Hom, Prod
 from fp.meta import Type, Functor, Monad, TypeClassMethod, Var, Constructor, Kind
 from fp.meta.constructor import _get_construct_mode, _Construct
 from fp.base import List
+from fp.utils.exceptions import SubstitutionError
 
 
 class TestFunctor:
@@ -305,3 +306,19 @@ class TestVarMatching:
     def test_substitute_non_type_value_raises(self):
         with pytest.raises(ValueError):
             Var("A").substitute({"A": int})
+
+    def test_substitute_ellipsis_in_expression(self):
+        P = Type.Prod
+        assert P(Var("...")).substitute({"...": (Int, Str)}) == P(Int, Str)
+        assert P(Var("...")).substitute({"...": ()}) == P()
+        assert P(Var("A"), Var("...")).substitute({"A": Int, "...": (Str, Int)}) == P(
+            Int, Str, Int
+        )
+
+    def test_substitute_tuple_for_non_ellipsis_raises(self):
+        with pytest.raises(SubstitutionError):
+            List(Var("A")).substitute({"A": (Int, Int)})
+
+    def test_substitute_invalid_arity_raises(self):
+        with pytest.raises(SubstitutionError):
+            List(Var("...")).substitute({"...": (Int, Str)})

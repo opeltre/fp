@@ -373,10 +373,22 @@ class Var(Type, metaclass=Constructor):
                 if isinstance(Si, Type):
                     tail.append(Si)
                 elif isinstance(Si, tuple):
-                    tail.append(*Si)
+                    if Ai.__name__ == "...":
+                        tail.extend(Si)
+                    else:
+                        raise utils.SubstitutionError(
+                            f"Could not substitute tuple {Si} for {Ai} in {A}"
+                        )
             else:
                 tail.append(Ai)
-        return head(*tail)
+        try:
+            return head(*tail)
+        except utils.SubstitutionError:
+            raise
+        except Exception as err:
+            raise utils.SubstitutionError(
+                f"Could not substitute {matches} in {A}: {err}"
+            ) from err
 
     @classmethod
     def _get_name_(cls, name: str, *accessors: str) -> str:
